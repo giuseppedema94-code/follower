@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="color-scheme" content="light">
-<title>Follower – installazione</title>
+<title>Follower</title>
 <style>
   body { margin: 0 auto; max-width: 640px; padding: 20px 16px 40px; background: #fff; color: #111; font: 16px/1.5 -apple-system, system-ui, sans-serif; }
   h1 { font-size: 22px; margin: 0 0 6px; }
@@ -19,40 +19,41 @@
 </head>
 <body>
 <h1>Follower Instagram</h1>
-<p>Un segnalibro per Safari che confronta follower e seguiti mentre sei su instagram.com. Nessun export, nessuna password data a terzi, nessun server.</p>
+<p>Un comando dell'app <b>Comandi</b> che, da Safari su instagram.com, confronta follower e seguiti. Nessun export, nessuna password data a terzi.</p>
 
-<button class="btn" id="copy" type="button">1. Copia il codice del segnalibro</button>
+<button class="btn" id="copy" type="button">Copia il codice</button>
 <p id="ok"></p>
 <textarea id="code" readonly></textarea>
 
-<h2 style="font-size:18px">Installazione su iPhone (una volta sola)</h2>
+<h2 style="font-size:18px">Installazione (una volta sola)</h2>
 <ol>
-  <li>Tocca il pulsante qui sopra per copiare il codice.</li>
-  <li>In Safari tocca <b>Condividi</b> → <b>Aggiungi segnalibro</b> → <b>Salva</b>.</li>
-  <li>Apri i <b>Segnalibri</b> → <b>Modifica</b> → tocca il segnalibro appena creato.</li>
-  <li>Nome: <b>Follower</b>. Cancella l'indirizzo e incolla il codice. Fine.</li>
+  <li><b>Impostazioni</b> → <b>App</b> → <b>Comandi</b> → <b>Avanzate</b> → attiva <b>Consenti esecuzione script</b>.</li>
+  <li>Qui sopra tocca <b>Copia il codice</b>.</li>
+  <li>Apri l'app <b>Comandi</b> → <b>+</b> in alto a destra.</li>
+  <li>Tocca <b>Cerca azioni</b>, scrivi <b>JavaScript</b> e scegli <b>Esegui JavaScript su pagina web</b>.</li>
+  <li>Tocca dentro il riquadro del codice, <b>seleziona tutto</b>, cancella, poi tieni premuto → <b>Incolla</b>.</li>
+  <li>In alto tocca il nome del comando → <b>Rinomina</b> → <b>Follower</b>.</li>
+  <li>Tocca l'icona <b>ⓘ</b> (o le impostazioni del comando) → attiva <b>Mostra nel foglio di condivisione</b>. Poi <b>Fine</b>.</li>
 </ol>
 
 <h2 style="font-size:18px">Uso</h2>
 <ol>
-  <li>Apri <b>instagram.com</b> in Safari (non l'app) e fai login.</li>
-  <li>Tocca la barra dell'indirizzo, scrivi <b>Follower</b> e tocca il segnalibro che compare (oppure aprilo dai Segnalibri).</li>
-  <li>Aspetta: con molti seguiti ci vuole qualche minuto, perché lo script va piano apposta.</li>
+  <li>Apri <b>instagram.com</b> in Safari (non l'app), con il login fatto.</li>
+  <li>Tocca <b>≡</b> → <b>Condividi</b> → scorri in basso → <b>Follower</b>.</li>
+  <li>La prima volta Safari chiede il permesso: tocca <b>Consenti</b>.</li>
+  <li>Sulla pagina compare un pannello bianco: aspetta che finisca.</li>
 </ol>
-<p><small>Ogni controllo resta salvato in Safari. Dal secondo in poi vedi anche chi ti ha tolto il follow. Non usarlo più volte al giorno: Instagram può limitare temporaneamente l'account.</small></p>
-
-<p><small>Da computer: trascina questo link nella barra dei preferiti → <a class="drag" id="drag" href="#">Follower</a></small></p>
+<p><small>Lo storico resta in Safari: dal secondo controllo vedi chi ti ha tolto il follow. Non usarlo più volte al giorno.</small></p>
 
 <script>
 fetch('follower.js', { cache: 'no-store' }).then(r => r.text()).then(src => {
-  const bm = 'javascript:' + encodeURIComponent(src);
+  const bm = src.trim() + '\ncompletion(true);';
   document.getElementById('code').value = bm;
-  document.getElementById('drag').href = bm;
   document.getElementById('copy').onclick = async () => {
     const ta = document.getElementById('code');
     try { await navigator.clipboard.writeText(bm); }
     catch (e) { ta.focus(); ta.select(); ta.setSelectionRange(0, bm.length); document.execCommand('copy'); }
-    document.getElementById('ok').textContent = 'Copiato. Ora segui il punto 2.';
+    document.getElementById('ok').textContent = 'Copiato.';
   };
 });
 </script>
