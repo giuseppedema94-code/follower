@@ -28,23 +28,52 @@
   if (!uid) { st.textContent = 'Non risulti loggato su instagram.com. Fai login e riprova.'; return; }
 
   const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const HDR = () => {
+    const h = {
+      'X-IG-App-ID': '936619743392459',
+      'X-ASBD-ID': '359341',
+      'X-IG-WWW-Claim': claim,
+      'X-Web-Session-ID': sess,
+      'X-Requested-With': 'XMLHttpRequest',
+      'Accept': '*/*'
+    };
+    const c = (document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/) || [])[1];
+    if (c) h['X-CSRFToken'] = c;
+    return h;
+  };
+  let claim = '0';
+  try { claim = sessionStorage.getItem('www-claim-v2') || '0'; } catch (e) {}
+  const grp = () => (Math.random().toString(36).slice(2) + '000000').slice(0, 6);
+  const sess = grp() + ':' + grp() + ':' + grp();
   async function get(kind) {
     const out = [];
-    let max = '', page = 0;
+    let max = '', page = 0, soft = 0;
     for (;;) {
-      const url = '/api/v1/friendships/' + uid + '/' + kind + '/?count=50' + (max ? '&max_id=' + encodeURIComponent(max) : '');
-      let r;
-      for (let tries = 0; ; tries++) {
-        r = await fetch(url, { credentials: 'include', headers: { 'X-IG-App-ID': '936619743392459' } });
-        if (r.status === 429 && tries < 3) { st.textContent = 'Instagram chiede una pausa: attendo 60 secondi…'; await sleep(60000); continue; }
-        break;
+      const url = '/api/v1/friendships/' + uid + '/' + kind + '/?count=50&search_surface=follow_list_page' + (max ? '&max_id=' + encodeURIComponent(max) : '');
+      let r, j = null, tries = 0;
+      for (;;) {
+        r = await fetch(url, { credentials: 'include', headers: HDR() });
+        const nc = r.headers.get('x-ig-set-www-claim');
+        if (nc) { claim = nc; try { sessionStorage.setItem('www-claim-v2', nc); } catch (e) {} }
+        if (r.status === 429 && tries < 3) { tries++; st.textContent = 'Instagram chiede una pausa: attendo 60 secondi…'; await sleep(60000); continue; }
+        if (r.status === 401 || r.status === 403) throw new Error('sessione non valida o richiesta bloccata (' + r.status + '): apri Instagram, controlla login/verifiche e riprova');
+        if (!r.ok) throw new Error('Instagram ha risposto ' + r.status + ' (' + kind + ')');
+        const t = await r.text();
+        try { j = JSON.parse(t.replace(/^for \(;;\);/, '')); } catch (e) { j = null; }
+        if (j && typeof j === 'object' && Array.isArray(j.users) && j.status !== 'fail') break;
+        if (j && (j.message || j.status === 'fail') && /login_required|checkpoint|challenge/.test(JSON.stringify(j))) throw new Error('Instagram chiede login o verifica: aprilo e completa la verifica');
+        if (++soft > 3) throw new Error('Instagram non ha risposto con dati validi (probabile limite o cambio di Instagram)');
+        st.textContent = 'Risposta non valida da Instagram: attendo 60 secondi e riprovo…';
+        await sleep(60000);
       }
-      if (!r.ok) throw new Error('Instagram ha risposto ' + r.status + ' (' + kind + ')');
-      const j = await r.json();
-      (j.users || []).forEach(u => out.push(String(u.username).toLowerCase()));
+      const us = j.users;
+      us.forEach(u => out.push(String(u.username).toLowerCase()));
       st.textContent = (kind === 'followers' ? 'Leggo i follower: ' : 'Leggo i seguiti: ') + out.length + '…';
-      max = j.next_max_id;
-      if (!max) break;
+      let nx = j.next_max_id;
+      if ((nx === undefined || nx === null || nx === '') && j.has_more === true && us.length) nx = us[us.length - 1].pk_id || us[us.length - 1].pk;
+      nx = (nx === undefined || nx === null || nx === '') ? '' : (typeof nx === 'object' ? JSON.stringify(nx) : String(nx));
+      if (!nx || nx === max) break;
+      max = nx;
       page++;
       await sleep(1200 + Math.random() * 1300);
       if (page % 10 === 0) await sleep(8000);
