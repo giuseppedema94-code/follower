@@ -19,43 +19,22 @@
 </head>
 <body>
 <h1>Follower Instagram</h1>
-<p>Un comando dell'app <b>Comandi</b> che, da Safari su instagram.com, confronta follower e seguiti. Nessun export, nessuna password data a terzi.</p>
-
-<button class="btn" id="copy" type="button">Copia il codice</button>
-<p id="ok"></p>
-<textarea id="code" readonly></textarea>
+<p>Uno script per Safari che aggiunge un pulsante <b>Follower</b> su instagram.com e confronta follower e seguiti. Nessun export, nessuna password data a terzi.</p>
 
 <h2 style="font-size:18px">Installazione (una volta sola)</h2>
 <ol>
-  <li><b>Impostazioni</b> → <b>App</b> → <b>Comandi</b> → <b>Avanzate</b> → attiva <b>Consenti esecuzione script</b>.</li>
-  <li>Qui sopra tocca <b>Copia il codice</b>.</li>
-  <li>Apri l'app <b>Comandi</b> → <b>+</b> in alto a destra.</li>
-  <li>Tocca <b>Cerca azioni</b>, scrivi <b>JavaScript</b> e scegli <b>Esegui JavaScript su pagina web</b>.</li>
-  <li>Tocca dentro il riquadro del codice, <b>seleziona tutto</b>, cancella, poi tieni premuto → <b>Incolla</b>.</li>
-  <li>In alto tocca il nome del comando → <b>Rinomina</b> → <b>Follower</b>.</li>
-  <li>Tocca l'icona <b>ⓘ</b> (o le impostazioni del comando) → attiva <b>Mostra nel foglio di condivisione</b>. Poi <b>Fine</b>.</li>
+  <li>Dall'App Store installa <b>Userscripts</b> (sviluppatore: Justin Wasack / quoid, gratis e open source) e aprila una volta.</li>
+  <li><b>Impostazioni</b> → <b>Safari</b> → <b>Estensioni</b> → <b>Userscripts</b> → attivala e consenti l'accesso a <b>instagram.com</b> (o a tutti i siti).</li>
+  <li>In Safari apri questo indirizzo: <a href="follower.user.js">follower.user.js</a></li>
+  <li>Tocca <b>≡</b> → <b>Userscripts</b> → conferma l'installazione.</li>
 </ol>
 
 <h2 style="font-size:18px">Uso</h2>
 <ol>
-  <li>Apri <b>instagram.com</b> in Safari (non l'app), con il login fatto.</li>
-  <li>Tocca <b>≡</b> → <b>Condividi</b> → scorri in basso → <b>Follower</b>.</li>
-  <li>La prima volta Safari chiede il permesso: tocca <b>Consenti</b>.</li>
-  <li>Sulla pagina compare un pannello bianco: aspetta che finisca.</li>
+  <li>Apri <b>instagram.com</b> in Safari, con il login fatto.</li>
+  <li>In basso a destra compare il pulsante nero <b>Follower</b>: toccalo e aspetta.</li>
 </ol>
 <p><small>Lo storico resta in Safari: dal secondo controllo vedi chi ti ha tolto il follow. Non usarlo più volte al giorno.</small></p>
 
-<script>
-fetch('follower.js', { cache: 'no-store' }).then(r => r.text()).then(src => {
-  const bm = src.trim() + '\ncompletion(true);';
-  document.getElementById('code').value = bm;
-  document.getElementById('copy').onclick = async () => {
-    const ta = document.getElementById('code');
-    try { await navigator.clipboard.writeText(bm); }
-    catch (e) { ta.focus(); ta.select(); ta.setSelectionRange(0, bm.length); document.execCommand('copy'); }
-    document.getElementById('ok').textContent = 'Copiato.';
-  };
-});
-</script>
 </body>
 </html>
