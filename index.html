@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light">
+<title>Follower – installazione</title>
+<style>
+  body { margin: 0 auto; max-width: 640px; padding: 20px 16px 40px; background: #fff; color: #111; font: 16px/1.5 -apple-system, system-ui, sans-serif; }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  .btn { display: block; width: 100%; padding: 14px; border: 0; border-radius: 12px; background: #111; color: #fff; font: inherit; font-weight: 600; text-align: center; text-decoration: none; }
+  #ok { color: #0a6b2c; min-height: 1.5em; margin: 8px 0 0; }
+  textarea { width: 100%; height: 90px; margin-top: 10px; font: 12px monospace; border: 1px solid #ccc; border-radius: 8px; }
+  ol li { margin-bottom: 8px; }
+  small { color: #555; }
+  .drag { display: inline-block; margin-top: 8px; padding: 6px 10px; border: 1px dashed #999; border-radius: 8px; color: #111; }
+</style>
+</head>
+<body>
+<h1>Follower Instagram</h1>
+<p>Un segnalibro per Safari che confronta follower e seguiti mentre sei su instagram.com. Nessun export, nessuna password data a terzi, nessun server.</p>
+
+<button class="btn" id="copy" type="button">1. Copia il codice del segnalibro</button>
+<p id="ok"></p>
+<textarea id="code" readonly></textarea>
+
+<h2 style="font-size:18px">Installazione su iPhone (una volta sola)</h2>
+<ol>
+  <li>Tocca il pulsante qui sopra per copiare il codice.</li>
+  <li>In Safari tocca <b>Condividi</b> → <b>Aggiungi segnalibro</b> → <b>Salva</b>.</li>
+  <li>Apri i <b>Segnalibri</b> → <b>Modifica</b> → tocca il segnalibro appena creato.</li>
+  <li>Nome: <b>Follower</b>. Cancella l'indirizzo e incolla il codice. Fine.</li>
+</ol>
+
+<h2 style="font-size:18px">Uso</h2>
+<ol>
+  <li>Apri <b>instagram.com</b> in Safari (non l'app) e fai login.</li>
+  <li>Tocca la barra dell'indirizzo, scrivi <b>Follower</b> e tocca il segnalibro che compare (oppure aprilo dai Segnalibri).</li>
+  <li>Aspetta: con molti seguiti ci vuole qualche minuto, perché lo script va piano apposta.</li>
+</ol>
+<p><small>Ogni controllo resta salvato in Safari. Dal secondo in poi vedi anche chi ti ha tolto il follow. Non usarlo più volte al giorno: Instagram può limitare temporaneamente l'account.</small></p>
+
+<p><small>Da computer: trascina questo link nella barra dei preferiti → <a class="drag" id="drag" href="#">Follower</a></small></p>
+
+<script>
+fetch('follower.js', { cache: 'no-store' }).then(r => r.text()).then(src => {
+  const bm = 'javascript:' + encodeURIComponent(src);
+  document.getElementById('code').value = bm;
+  document.getElementById('drag').href = bm;
+  document.getElementById('copy').onclick = async () => {
+    const ta = document.getElementById('code');
+    try { await navigator.clipboard.writeText(bm); }
+    catch (e) { ta.focus(); ta.select(); ta.setSelectionRange(0, bm.length); document.execCommand('copy'); }
+    document.getElementById('ok').textContent = 'Copiato. Ora segui il punto 2.';
+  };
+});
+</script>
+</body>
+</html>
