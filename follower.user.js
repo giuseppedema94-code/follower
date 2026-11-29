@@ -140,7 +140,7 @@
     const b = document.createElement('button');
     b.id = 'igfc-btn';
     b.textContent = 'Follower';
-    b.style.cssText = 'position:fixed;right:12px;bottom:90px;z-index:2147483646;padding:10px 14px;border:0;border-radius:20px;background:#111;color:#fff;font:600 15px -apple-system,system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.3)';
+    b.style.cssText = 'position:fixed;right:12px;bottom:90px;z-index:2147483646;padding:10px 14px;border:0;border-radius:20px;background:#0a84ff;color:#fff;border:2px solid #fff;font:600 15px -apple-system,system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.3)';
     b.onclick = () => avvia();
     document.body.appendChild(b);
   }
